@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{title}</title>
+</head>
+<body>
+    <form action"/message/{message_id}" method="post">
+	<label for="message">Message:</label>
+	<br>
+	<textarea name="message" rows="5" cols="40" required>{message_text}</textarea>
+	<br>
+	<button type="submit">Update Door Note</button>
+    </form>
+    <p>Posted in <a href="/room/{message_room}">{message_room}</a></p>
+</body>
+</html>

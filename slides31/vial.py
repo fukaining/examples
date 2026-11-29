@@ -108,3 +108,10 @@ class Vial(HTTPServer):
 
     def run(self):
         self.serve_forever()
+
+# Functions
+
+def render_template(template_path: str, **template_arguments):
+    with open(template_path) as stream:
+        template_string = stream.read()
+    return template_string.format(**template_arguments)
