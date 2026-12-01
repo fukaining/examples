@@ -43,6 +43,7 @@ class Database:
     SQL_SELECT_ROOM_COUNT    = 'SELECT Count(*) FROM Messages WHERE room=?'
     SQL_SELECT_MESSAGE       = 'SELECT id, room, text FROM Messages WHERE id=?'
     SQL_UPDATE_MESSAGE       = 'UPDATE Messages SET text=? WHERE id=? RETURNING id, room, text'
+    SQL_SELECT_ROOMS         = 'SELECT DISTINCT room FROM Messages'
 
     def __init__(self, path='doornote.db'):
         self.path = path
@@ -87,11 +88,29 @@ class Database:
             cursor.execute(self.SQL_UPDATE_MESSAGE, (message_text, message_id))
             return cursor.fetchone()
 
+    def rooms(self) -> list[str]:
+        with self.conn:
+            cursor = self.conn.cursor()
+            cursor.row_factory = lambda c, r: r[0]
+            cursor.execute(self.SQL_SELECT_ROOMS)
+            return cursor.fetchall()
+
 # Globals
 
 App = Vial(HOST, PORT, {'db': Database()})
 
 # Handlers
+
+@App.route('/')
+def doornote_index(request) -> str|dict:
+    rooms = App.db.rooms()
+
+    if request.query_data.get('format') == 'json':
+        return {'rooms': rooms}
+    else:
+        return render_template('index.html',
+            rooms = ''.join(f'<li><a href="/room/{r}">{r}</a></li>' for r in rooms)
+        )
 
 @App.route('/room/([a-z]+-[0-9]{3})')
 def doornote_room_list(request, room: str) -> str|dict:
