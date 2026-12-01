@@ -101,17 +101,6 @@ App = Vial(HOST, PORT, {'db': Database()})
 
 # Handlers
 
-@App.route('/')
-def doornote_index(request) -> str|dict:
-    rooms = App.db.rooms()
-
-    if request.query_data.get('format') == 'json':
-        return {'rooms': rooms}
-    else:
-        return render_template('index.html',
-            rooms = ''.join(f'<li><a href="/room/{r}">{r}</a></li>' for r in rooms)
-        )
-
 @App.route('/room/([a-z]+-[0-9]{3})')
 def doornote_room_list(request, room: str) -> str|dict:
     messages = App.db.messages(room)
@@ -160,6 +149,23 @@ def doornote_message_update(request, message_id: str) -> str|dict:
         return message.json()
     else:
         return doornote_message_view(request, message_id)
+
+@App.route('/')
+def doornote_index(request) -> str|dict:
+    rooms = App.db.rooms()
+
+    if request.query_data.get('format') == 'json':
+        return {'rooms': rooms}
+    else:
+        return render_template('index.html',
+            rooms = ''.join(f'<li><a href="/room/{r}">{r}</a></li>' for r in rooms)
+        )
+
+@App.route('/css')
+def doornote_css(request) -> tuple[str, int, str]:
+    with open('stylesheet.css') as stream:
+        css_string = stream.read()
+    return css_string, 200, 'text/css'
 
 # Main Execution
 

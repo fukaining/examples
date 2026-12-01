@@ -1,0 +1,25 @@
+body {
+    font-family: "Ubuntu Sans Mono", "monospace";
+    margin: 10px;
+    padding: 10px;
+    background: #efe9d9;
+    color: #0c2340;
+}
+
+a {
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+li::marker {
+    color: #0a843d;
+    font-weight: bold;
+}
+
+label {
+    line-height: 1.5rem;
+    font-weight: bold;
+}
